@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * KaryaSetu Design System — Urban Company & Best-in-Class Benchmark
+ * Primary: Deep Teal (#0E7C7B)
+ * Accent: Warm Amber / Saffron (#F2A93B)
+ * Success: Emerald (#1F9D55)
+ * Surfaces: Pure Base (#FFFFFF), Canvas (#F5F6F8)
+ */
+
+@theme inline {
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+
+  --font-display: "Plus Jakarta Sans", "Baloo 2", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Mukta", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --shadow-card: 0 2px 8px -2px rgba(14, 124, 123, 0.06), 0 8px 24px -6px rgba(18, 20, 26, 0.08);
+  --shadow-lift: 0 14px 34px -10px rgba(14, 124, 123, 0.16), 0 4px 12px -2px rgba(18, 20, 26, 0.06);
+  --shadow-glow: 0 0 24px -4px rgba(242, 169, 59, 0.35);
+  --shadow-soft: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03);
+}
+
+:root {
+  --radius: 1rem;
+
+  --background: #F5F6F8;
+  --foreground: #12141A;
+
+  --card: #FFFFFF;
+  --card-foreground: #12141A;
+  --popover: #FFFFFF;
+  --popover-foreground: #12141A;
+
+  /* Deep Teal Primary */
+  --primary: #0E7C7B;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #E6F3F3;
+
+  --secondary: #EEF1F4;
+  --secondary-foreground: #0E7C7B;
+
+  --muted: #F0F2F5;
+  --muted-foreground: #6B7280;
+
+  /* Warm Amber Accent */
+  --accent: #F2A93B;
+  --accent-foreground: #1A1408;
+  --accent-soft: #FEF6E9;
+
+  /* Emerald Success */
+  --success: #1F9D55;
+  --success-foreground: #FFFFFF;
+  --success-soft: #E8F7EE;
+
+  /* Amber Warning */
+  --warning: #E0A106;
+  --warning-foreground: #1C1302;
+
+  /* Danger */
+  --destructive: #D64545;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #E5E7EB;
+  --input: #E5E7EB;
+  --ring: #0E7C7B;
+
+  --gradient-hero: linear-gradient(
+    135deg,
+    #093B3B 0%,
+    #0E7C7B 50%,
+    #134E5E 100%
+  );
+
+  --gradient-accent: linear-gradient(100deg, #F2A93B 0%, #E76F51 100%);
+  --gradient-card-overlay: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%);
+}
+
+.dark {
+  --background: #0B1320;
+  --foreground: #F3F4F6;
+  --card: #131E30;
+  --card-foreground: #F3F4F6;
+  --popover: #131E30;
+  --popover-foreground: #F3F4F6;
+  --primary: #17B2B0;
+  --primary-foreground: #0B1320;
+  --primary-soft: #142E3B;
+  --secondary: #1E293B;
+  --secondary-foreground: #F3F4F6;
+  --muted: #1E293B;
+  --muted-foreground: #9CA3AF;
+  --accent: #F2A93B;
+  --accent-foreground: #1A1408;
+  --accent-soft: #302412;
+  --success: #26B363;
+  --success-foreground: #0B1320;
+  --success-soft: #0E331E;
+  --warning: #F59E0B;
+  --warning-foreground: #1A1202;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #17B2B0;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Custom Utilities */
+@utility bg-gradient-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-gradient-accent {
+  background-image: var(--gradient-accent);
+}
+
+@utility bg-gradient-overlay {
+  background-image: var(--gradient-card-overlay);
+}
+
+/* Smooth micro-animations */
+.hover-lift {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.tap-active:active {
+  transform: scale(0.97);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 124, 123, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 124, 123, 0.45);
+}
