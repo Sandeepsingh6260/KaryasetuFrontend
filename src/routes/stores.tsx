@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Clock,
+  Coins,
   Copy,
   ExternalLink,
   Search,
@@ -10,6 +11,7 @@ import {
   Store,
   Tag,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -20,11 +22,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
 import {
   CashbackOffer,
   PartnerBrand,
   getCashbackBrands,
   getCashbackOffersForBrand,
+  getCashbackWallet,
 } from "@/lib/api-client";
 
 export const Route = createFileRoute("/stores" as any)({
@@ -55,8 +59,11 @@ const STORE_CATEGORIES = [
 ];
 
 export function StoresPage() {
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [featuredOnly, setFeaturedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [failedLogos, setFailedLogos] = useState<Record<number, boolean>>({});
   const [selectedBrandForModal, setSelectedBrandForModal] = useState<PartnerBrand | null>(null);
   const [selectedOfferIdForModal, setSelectedOfferIdForModal] = useState<number | undefined>(undefined);
   const [expandedBrandSlug, setExpandedBrandSlug] = useState<string | null>(null);
@@ -65,6 +72,12 @@ export function StoresPage() {
   const { data: brands = [], isLoading } = useQuery({
     queryKey: ["cashback-brands", selectedCategory],
     queryFn: () => getCashbackBrands(selectedCategory),
+  });
+
+  const { data: wallet } = useQuery({
+    queryKey: ["cashback-wallet", user?.id],
+    queryFn: getCashbackWallet,
+    enabled: !!user,
   });
 
   useEffect(() => {
@@ -76,14 +89,16 @@ export function StoresPage() {
 
   const filteredBrands = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return brands;
-    return brands.filter(
-      (b) =>
+    return brands.filter((b) => {
+      if (featuredOnly && !b.featured) return false;
+      if (!q) return true;
+      return (
         b.name.toLowerCase().includes(q) ||
         b.categorySlug.toLowerCase().includes(q) ||
         (b.description || "").toLowerCase().includes(q)
-    );
-  }, [brands, searchQuery]);
+      );
+    });
+  }, [brands, searchQuery, featuredOnly]);
 
   const openShopModal = (brand: PartnerBrand, offerId?: number) => {
     setSelectedBrandForModal(brand);
@@ -123,7 +138,7 @@ export function StoresPage() {
           </div>
 
           {/* Category Filter Chips */}
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             {STORE_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
@@ -137,7 +152,59 @@ export function StoresPage() {
                 {cat.label}
               </button>
             ))}
+            <button
+              onClick={() => setFeaturedOnly((f) => !f)}
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all border inline-flex items-center gap-1 ${
+                featuredOnly
+                  ? "bg-amber-500 text-white border-amber-500 shadow-xs"
+                  : "bg-background/70 text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
+              }`}
+            >
+              <TrendingUp className="size-3.5" />
+              Popular Only
+            </button>
           </div>
+        </section>
+
+        {/* Live Wallet & 3-Step Cashback Strip */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <Card className="rounded-2xl border-border/80 bg-card p-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+                <Wallet className="size-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold text-muted-foreground">Your Cashback Wallet</div>
+                {user && wallet ? (
+                  <div className="text-sm font-extrabold text-foreground">
+                    ₹{wallet.balance} Available <span className="text-amber-600 font-semibold ml-1">(₹{wallet.pendingBalance} Pending)</span>
+                  </div>
+                ) : (
+                  <div className="text-xs font-bold text-foreground">Login to track &amp; withdraw UPI cashback</div>
+                )}
+              </div>
+            </div>
+            <Button size="sm" variant="outline" className="rounded-xl text-xs font-bold shrink-0" asChild>
+              <Link to={(user ? "/bookings" : "/auth") as any}>{user ? "Withdraw" : "Login"}</Link>
+            </Button>
+          </Card>
+
+          <Card className="lg:col-span-2 rounded-2xl border-border/80 bg-muted/30 p-4 flex flex-wrap items-center justify-around gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="size-6 rounded-full bg-primary text-primary-foreground font-bold flex items-center justify-center text-[11px]">1</span>
+              <span className="font-semibold">Click Store / Ride Offer</span>
+            </div>
+            <span className="text-muted-foreground hidden sm:inline">→</span>
+            <div className="flex items-center gap-2">
+              <span className="size-6 rounded-full bg-primary text-primary-foreground font-bold flex items-center justify-center text-[11px]">2</span>
+              <span className="font-semibold">Shop or Book Normally</span>
+            </div>
+            <span className="text-muted-foreground hidden sm:inline">→</span>
+            <div className="flex items-center gap-2">
+              <span className="size-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-[11px]">3</span>
+              <span className="font-semibold text-emerald-700">Earn &amp; Withdraw to UPI</span>
+            </div>
+          </Card>
         </section>
 
         {/* Brands Grid */}
@@ -173,10 +240,17 @@ export function StoresPage() {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="size-12 rounded-2xl border border-border/70 bg-background flex items-center justify-center overflow-hidden shrink-0">
-                        {brand.logoUrl ? (
-                          <img src={brand.logoUrl} alt={brand.name} className="size-9 object-contain" />
+                        {brand.logoUrl && !failedLogos[brand.id] ? (
+                          <img
+                            src={brand.logoUrl}
+                            alt={brand.name}
+                            onError={() => setFailedLogos((prev) => ({ ...prev, [brand.id]: true }))}
+                            className="size-9 object-contain"
+                          />
                         ) : (
-                          <Store className="size-5 text-primary" />
+                          <span className="font-display text-sm font-extrabold text-primary">
+                            {brand.name.slice(0, 2).toUpperCase()}
+                          </span>
                         )}
                       </div>
                       <div className="flex flex-col items-end gap-1">

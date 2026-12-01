@@ -281,8 +281,10 @@ function LandingPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [bookingWorker, setBookingWorker] = useState<any | null>(null);
   const [profileWorker, setProfileWorker] = useState<any | null>(null);
+  const visibleCategories = showAllCategories ? CATEGORIES : CATEGORIES.slice(0, 8);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -378,8 +380,67 @@ function LandingPage() {
           </div>
         </section>
 
+        {/* Super App 3-in-1 Quick Action Strip */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Link
+              to="/search"
+              className="rounded-2xl border border-border/80 bg-card p-5 shadow-md hover:shadow-lg hover:border-primary/40 transition-all flex items-center justify-between gap-4 group"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <HardHat className="size-5" />
+                </div>
+                <div>
+                  <div className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                    Book Workers &amp; Labour
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">20 trades • Arrival OTP verified</div>
+                </div>
+              </div>
+              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+            </Link>
+
+            <Link
+              to={"/stores" as any}
+              className="rounded-2xl border border-border/80 bg-card p-5 shadow-md hover:shadow-lg hover:border-emerald-500/40 transition-all flex items-center justify-between gap-4 group"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="size-11 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                  <Car className="size-5" />
+                </div>
+                <div>
+                  <div className="font-bold text-sm text-foreground group-hover:text-emerald-600 transition-colors">
+                    Rides Cashback (Rapido / Uber)
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">Bike, Auto &amp; Cab ride rewards</div>
+                </div>
+              </div>
+              <ArrowRight className="size-4 text-muted-foreground group-hover:text-emerald-600 group-hover:translate-x-1 transition-all shrink-0" />
+            </Link>
+
+            <Link
+              to={"/stores" as any}
+              className="rounded-2xl border border-border/80 bg-card p-5 shadow-md hover:shadow-lg hover:border-amber-500/40 transition-all flex items-center justify-between gap-4 group"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="size-11 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                  <Sparkles className="size-5" />
+                </div>
+                <div>
+                  <div className="font-bold text-sm text-foreground group-hover:text-amber-600 transition-colors">
+                    36+ Stores &amp; Home Brands
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">Urban Co, Pronto, Amazon, Blinkit</div>
+                </div>
+              </div>
+              <ArrowRight className="size-4 text-muted-foreground group-hover:text-amber-600 group-hover:translate-x-1 transition-all shrink-0" />
+            </Link>
+          </div>
+        </section>
+
         {/* Services & Categories Grid */}
-        <section className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+        <section className="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div>
               <span className="text-xs font-bold text-primary uppercase tracking-wider">Service Catalog</span>
@@ -387,17 +448,27 @@ function LandingPage() {
                 {t("landing.categoriesTitle", "Explore Popular Trade Services")}
               </h2>
             </div>
-            <Link
-              to="/search"
-              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-            >
-              <span>View All 30+ Services</span>
-              <ChevronRight className="size-4" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowAllCategories((v) => !v)}
+                className="rounded-xl text-xs font-bold"
+              >
+                {showAllCategories ? "Show Top 8" : `View All ${CATEGORIES.length} Categories`}
+              </Button>
+              <Link
+                to="/search"
+                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+              >
+                <span>Find Workers</span>
+                <ChevronRight className="size-4" />
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {CATEGORIES.map((cat) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {visibleCategories.map((cat) => {
               const Icon = cat.icon;
               return (
                 <div
