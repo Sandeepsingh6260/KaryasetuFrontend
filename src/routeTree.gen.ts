@@ -10,6 +10,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as StoresRouteImport } from './routes/stores'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthenticatedLabourRouteImport } from './routes/_authenticated/labour'
@@ -38,6 +39,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoresRoute = StoresRouteImport.update({
+  id: '/stores',
+  path: '/stores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookingsRoute = BookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/how-it-works': typeof HowItWorksRoute
   '/search': typeof SearchRoute
+  '/stores': typeof StoresRoute
   '/bookings': typeof BookingsRoute
   '/admin': typeof AdminRoute
   '/labour': typeof AuthenticatedLabourRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/how-it-works': typeof HowItWorksRoute
   '/search': typeof SearchRoute
+  '/stores': typeof StoresRoute
   '/bookings': typeof BookingsRoute
   '/admin': typeof AdminRoute
   '/labour': typeof AuthenticatedLabourRoute
@@ -79,15 +87,16 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/how-it-works': typeof HowItWorksRoute
   '/search': typeof SearchRoute
+  '/stores': typeof StoresRoute
   '/bookings': typeof BookingsRoute
   '/admin': typeof AdminRoute
   '/_authenticated/labour': typeof AuthenticatedLabourRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/how-it-works' | '/search' | '/bookings' | '/admin' | '/labour'
+  fullPaths: '/' | '/auth' | '/how-it-works' | '/search' | '/stores' | '/bookings' | '/admin' | '/labour'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/how-it-works' | '/search' | '/bookings' | '/admin' | '/labour'
+  to: '/' | '/auth' | '/how-it-works' | '/search' | '/stores' | '/bookings' | '/admin' | '/labour'
   id:
     | '__root__'
     | '/'
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/how-it-works'
     | '/search'
+    | '/stores'
     | '/bookings'
     | '/admin'
     | '/_authenticated/labour'
@@ -106,6 +116,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   HowItWorksRoute: typeof HowItWorksRoute
   SearchRoute: typeof SearchRoute
+  StoresRoute: typeof StoresRoute
   BookingsRoute: typeof BookingsRoute
   AdminRoute: typeof AdminRoute
 }
@@ -145,6 +156,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stores': {
+      id: '/stores'
+      path: '/stores'
+      fullPath: '/stores'
+      preLoaderRoute: typeof StoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bookings': {
@@ -188,6 +206,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   HowItWorksRoute: HowItWorksRoute,
   SearchRoute: SearchRoute,
+  StoresRoute: StoresRoute,
   BookingsRoute: BookingsRoute,
   AdminRoute: AdminRoute,
 }

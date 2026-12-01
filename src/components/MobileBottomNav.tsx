@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarCheck, HardHat, Home, Search, Shield, User, Wrench } from "lucide-react";
+import { CalendarCheck, HardHat, Home, Search, Shield, Store, User, Wrench } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function MobileBottomNav() {
@@ -38,6 +38,16 @@ export function MobileBottomNav() {
         >
           <Search className="size-5" />
           <span className="text-[10px] mt-0.5">Khojein</span>
+        </Link>
+
+        <Link
+          to={"/stores" as any}
+          className={`flex flex-col items-center py-1 px-3 rounded-xl transition-all ${
+            currentPath === "/stores" ? "text-primary font-bold scale-105" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Store className="size-5" />
+          <span className="text-[10px] mt-0.5">Stores</span>
         </Link>
 
         <Link

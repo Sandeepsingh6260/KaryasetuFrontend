@@ -1,4 +1,4 @@
-/**
+﻿/**
  * KaryaSetu Enterprise REST API Client
  * Connects to Spring Boot backend on http://localhost:8081/api
  * with built-in resilient local fallback for instant zero-config testing.
@@ -275,12 +275,26 @@ export function logout() {
 /* ---------------------------------- In-Memory Mock Store ---------------------------------- */
 
 let MOCK_CATEGORIES = [
-  { id: 1, slug: "electrician", nameEn: "Electrician", nameHi: "बिजली मिस्त्री", icon: "Zap", description: "Wiring, MCB switches, Inverter setup, Light fittings & Short-circuit repairs", minDailyRate: 500, maxDailyRate: 900, suggestedVisitCharge: 120, displayOrder: 1, active: true },
-  { id: 2, slug: "plumber", nameEn: "Plumber", nameHi: "नलसाज़ / प्लंबर", icon: "Wrench", description: "Pipe leak detection, Tap installation, Overhead water tank & Bathroom fixtures", minDailyRate: 550, maxDailyRate: 950, suggestedVisitCharge: 150, displayOrder: 2, active: true },
-  { id: 3, slug: "carpenter", nameEn: "Carpenter", nameHi: "बढ़ई / कारपेंटर", icon: "Hammer", description: "Custom furniture repair, Door locks, Modular wardrobe hinges & Wood polish", minDailyRate: 600, maxDailyRate: 1100, suggestedVisitCharge: 150, displayOrder: 3, active: true },
-  { id: 4, slug: "painter", nameEn: "Painter", nameHi: "पेंटर / रंगाई", icon: "Paintbrush", description: "Interior/Exterior wall painting, Waterproofing, Putty & Decorative textures", minDailyRate: 500, maxDailyRate: 850, suggestedVisitCharge: 100, displayOrder: 4, active: true },
-  { id: 5, slug: "mason", nameEn: "Mason / Civil Work", nameHi: "राजमिस्त्री", icon: "Layers", description: "Wall plaster, Floor tile fitting, Bricklaying & Concrete structural repair", minDailyRate: 700, maxDailyRate: 1200, suggestedVisitCharge: 150, displayOrder: 5, active: true },
-  { id: 6, slug: "ac_technician", nameEn: "AC & Appliance Tech", nameHi: "एसी व उपकरण मैकेनिक", icon: "Cpu", description: "AC deep jet cleaning, Gas refilling, Washing machine & Refrigerator repair", minDailyRate: 600, maxDailyRate: 1200, suggestedVisitCharge: 200, displayOrder: 6, active: true },
+  { id: 1, slug: "electrician", nameEn: "Electrician", nameHi: "à¤¬à¤¿à¤œà¤²à¥€ à¤®à¤¿à¤¸à¥à¤¤à¥à¤°à¥€", icon: "Zap", description: "Wiring, MCB switches, Inverter setup, Light fittings & Short-circuit repairs", minDailyRate: 500, maxDailyRate: 900, suggestedVisitCharge: 120, displayOrder: 1, active: true },
+  { id: 2, slug: "plumber", nameEn: "Plumber", nameHi: "à¤¨à¤²à¤¸à¤¾à¤œà¤¼ / à¤ªà¥à¤²à¤‚à¤¬à¤°", icon: "Wrench", description: "Pipe leak detection, Tap installation, Overhead water tank & Bathroom fixtures", minDailyRate: 550, maxDailyRate: 950, suggestedVisitCharge: 150, displayOrder: 2, active: true },
+  { id: 3, slug: "carpenter", nameEn: "Carpenter", nameHi: "à¤¬à¤¢à¤¼à¤ˆ / à¤•à¤¾à¤°à¤ªà¥‡à¤‚à¤Ÿà¤°", icon: "Hammer", description: "Custom furniture repair, Door locks, Modular wardrobe hinges & Wood polish", minDailyRate: 600, maxDailyRate: 1100, suggestedVisitCharge: 150, displayOrder: 3, active: true },
+  { id: 4, slug: "painter", nameEn: "Painter", nameHi: "à¤ªà¥‡à¤‚à¤Ÿà¤° / à¤°à¤‚à¤—à¤¾à¤ˆ", icon: "Paintbrush", description: "Interior/Exterior wall painting, Waterproofing, Putty & Decorative textures", minDailyRate: 500, maxDailyRate: 850, suggestedVisitCharge: 100, displayOrder: 4, active: true },
+  { id: 5, slug: "mason", nameEn: "Mason / Civil Work", nameHi: "à¤°à¤¾à¤œà¤®à¤¿à¤¸à¥à¤¤à¥à¤°à¥€", icon: "Layers", description: "Wall plaster, Floor tile fitting, Bricklaying & Concrete structural repair", minDailyRate: 700, maxDailyRate: 1200, suggestedVisitCharge: 150, displayOrder: 5, active: true },
+  { id: 6, slug: "ac_technician", nameEn: "AC & Appliance Tech", nameHi: "à¤à¤¸à¥€ à¤µ à¤‰à¤ªà¤•à¤°à¤£ à¤®à¥ˆà¤•à¥‡à¤¨à¤¿à¤•", icon: "Cpu", description: "AC deep jet cleaning, Gas refilling, Washing machine, Fridge, RO & Microwave repair", minDailyRate: 600, maxDailyRate: 1200, suggestedVisitCharge: 200, displayOrder: 6, active: true },
+  { id: 7, slug: "home_cleaning", nameEn: "Home & Deep Cleaning", nameHi: "à¤˜à¤° à¤µ à¤¡à¥€à¤ª à¤•à¥à¤²à¥€à¤¨à¤¿à¤‚à¤—", icon: "Sparkles", description: "Full home deep clean, bathroom, kitchen, sofa, carpet & water tank sanitization", minDailyRate: 500, maxDailyRate: 1100, suggestedVisitCharge: 149, displayOrder: 7, active: true },
+  { id: 8, slug: "maid_domestic", nameEn: "Instant Maid & Cook", nameHi: "à¤˜à¤°à¥‡à¤²à¥‚ à¤¸à¤¹à¤¾à¤¯à¤• à¤µ à¤•à¥à¤•", icon: "Utensils", description: "Pronto/Snabbit-style 10-min house help, sweeping, cooking, utensils & elder care", minDailyRate: 450, maxDailyRate: 900, suggestedVisitCharge: 99, displayOrder: 8, active: true },
+  { id: 9, slug: "pest_control", nameEn: "Pest Control", nameHi: "à¤ªà¥‡à¤¸à¥à¤Ÿ à¤•à¤‚à¤Ÿà¥à¤°à¥‹à¤²", icon: "Bug", description: "Cockroach gel, termite drilling, bedbugs, mosquito & rodent control", minDailyRate: 600, maxDailyRate: 1500, suggestedVisitCharge: 199, displayOrder: 9, active: true },
+  { id: 10, slug: "salon_grooming", nameEn: "Salon & Grooming", nameHi: "à¤¸à¥ˆà¤²à¥‚à¤¨ à¤µ à¤—à¥à¤°à¥‚à¤®à¤¿à¤‚à¤—", icon: "Scissors", description: "Urban-style salon at home: haircut, facial, waxing, manicure, pedicure & spa", minDailyRate: 500, maxDailyRate: 1500, suggestedVisitCharge: 99, displayOrder: 10, active: true },
+  { id: 11, slug: "construction_labour", nameEn: "Construction & Daily Labour", nameHi: "à¤¨à¤¿à¤°à¥à¤®à¤¾à¤£ à¤µ à¤¦à¥ˆà¤¨à¤¿à¤• à¤®à¤œà¤¦à¥‚à¤°", icon: "HardHat", description: "Mazdoor/helper, bar bender (sariya), shuttering carpenter, tile mistri & demolition", minDailyRate: 500, maxDailyRate: 1100, suggestedVisitCharge: 100, displayOrder: 11, active: true },
+  { id: 12, slug: "packers_movers", nameEn: "Packers, Movers & Loaders", nameHi: "à¤ªà¥ˆà¤•à¤°à¥à¤¸, à¤®à¥‚à¤µà¤°à¥à¤¸ à¤µ à¤²à¥‹à¤¡à¤°", icon: "Truck", description: "House/office shifting, packing, loading/unloading labour & tempo helper", minDailyRate: 600, maxDailyRate: 1400, suggestedVisitCharge: 199, displayOrder: 12, active: true },
+  { id: 13, slug: "welder_fabricator", nameEn: "Welder & Fabrication", nameHi: "à¤µà¥‡à¤²à¥à¤¡à¤° à¤µ à¤«à¥ˆà¤¬à¥à¤°à¤¿à¤•à¥‡à¤¶à¤¨", icon: "Flame", description: "MS/SS gate, window grill, tin shed roofing, railing & rolling shutter repair", minDailyRate: 700, maxDailyRate: 1300, suggestedVisitCharge: 150, displayOrder: 13, active: true },
+  { id: 14, slug: "cctv_smart_home", nameEn: "CCTV & Smart Home", nameHi: "à¤¸à¥€à¤¸à¥€à¤Ÿà¥€à¤µà¥€ à¤µ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¹à¥‹à¤®", icon: "Camera", description: "CCTV camera setup, DVR/NVR, Wi-Fi mesh, smart lock & video doorbell", minDailyRate: 650, maxDailyRate: 1300, suggestedVisitCharge: 199, displayOrder: 14, active: true },
+  { id: 15, slug: "gardening_landscaping", nameEn: "Gardener & Landscaping", nameHi: "à¤®à¤¾à¤²à¥€ à¤µ à¤¬à¤¾à¤—à¤µà¤¾à¤¨à¥€", icon: "Trees", description: "Garden maintenance, lawn mowing, balcony pots & tree pruning", minDailyRate: 450, maxDailyRate: 900, suggestedVisitCharge: 120, displayOrder: 15, active: true },
+  { id: 16, slug: "driver_valet", nameEn: "Driver & Valet", nameHi: "à¤¡à¥à¤°à¤¾à¤‡à¤µà¤° à¤µ à¤µà¥ˆà¤²à¥‡à¤Ÿ", icon: "Car", description: "Hourly city driver, outstation chauffeur, commercial driver & event valet", minDailyRate: 600, maxDailyRate: 1200, suggestedVisitCharge: 99, displayOrder: 16, active: true },
+  { id: 17, slug: "security_bouncer", nameEn: "Security & Bouncer", nameHi: "à¤¸à¤¿à¤•à¥à¤¯à¥‹à¤°à¤¿à¤Ÿà¥€ à¤—à¤¾à¤°à¥à¤¡ à¤µ à¤¬à¤¾à¤‰à¤‚à¤¸à¤°", icon: "Shield", description: "Residential/office security guards, night watchmen & event bouncers", minDailyRate: 600, maxDailyRate: 1500, suggestedVisitCharge: 150, displayOrder: 17, active: true },
+  { id: 18, slug: "auto_car_care", nameEn: "Car & Bike Care", nameHi: "à¤•à¤¾à¤° à¤µ à¤¬à¤¾à¤‡à¤• à¤•à¥‡à¤¯à¤°", icon: "Wrench", description: "Doorstep foam car wash, interior vacuuming, ceramic polish & jump-start", minDailyRate: 400, maxDailyRate: 1000, suggestedVisitCharge: 149, displayOrder: 18, active: true },
+  { id: 19, slug: "tailor_laundry", nameEn: "Laundry & Tailor", nameHi: "à¤²à¥‰à¤¨à¥à¤¡à¥à¤°à¥€ à¤µ à¤¦à¤°à¥à¤œà¥€", icon: "Shirt", description: "Doorstep wash & steam iron, dry cleaning, curtain steam & alterations", minDailyRate: 400, maxDailyRate: 900, suggestedVisitCharge: 99, displayOrder: 19, active: true },
+  { id: 20, slug: "industrial_factory", nameEn: "Factory & Warehouse Staff", nameHi: "à¤«à¥ˆà¤•à¥à¤Ÿà¥à¤°à¥€ à¤µ à¤—à¥‹à¤¦à¤¾à¤® à¤¸à¥à¤Ÿà¤¾à¤«", icon: "Factory", description: "Bulk supply: warehouse pickers/packers, forklift operators & machine helpers", minDailyRate: 550, maxDailyRate: 1200, suggestedVisitCharge: 150, displayOrder: 20, active: true },
 ];
 
 let MOCK_SERVICES = [
@@ -291,6 +305,24 @@ let MOCK_SERVICES = [
   { id: 5, categoryId: "plumber", name: "Water Tank Deep Cleaning", description: "4-stage mechanical and antibacterial overhead tank cleaning", basePrice: 799, priceType: "FIXED", unit: "up to 1000L", sortOrder: 2, active: true },
   { id: 6, categoryId: "carpenter", name: "Door Lock & Handle Fitting", description: "Godrej/Yale mortise lock installation and alignment", basePrice: 299, priceType: "FIXED", unit: "per lock", sortOrder: 1, active: true },
   { id: 7, categoryId: "ac_technician", name: "AC Deep Jet Cleaning", description: "Indoor coil jet wash, outdoor condenser cleaning, and filter sanitization", basePrice: 499, priceType: "FIXED", unit: "per AC", sortOrder: 1, active: true },
+  { id: 8, categoryId: "home_cleaning", name: "Full Home Deep Cleaning (2BHK)", description: "Complete floor scrubbing, window glass, cobweb & fan deep cleaning", basePrice: 2999, priceType: "FIXED", unit: "2BHK", sortOrder: 1, active: true },
+  { id: 9, categoryId: "home_cleaning", name: "Bathroom & Kitchen Sanitization", description: "Hard water stain removal, chimney degreasing & tile descaling", basePrice: 599, priceType: "FIXED", unit: "per bathroom", sortOrder: 2, active: true },
+  { id: 10, categoryId: "maid_domestic", name: "10-Min Instant House Help (Pronto Style)", description: "Quick sweeping, mopping, utensil washing & dusting on hourly basis", basePrice: 149, priceType: "HOURLY", unit: "per hour", sortOrder: 1, active: true },
+  { id: 11, categoryId: "maid_domestic", name: "Home Cook (Breakfast / Lunch / Dinner)", description: "Hygienic home-style cooking at your kitchen", basePrice: 299, priceType: "FIXED", unit: "per meal", sortOrder: 2, active: true },
+  { id: 12, categoryId: "pest_control", name: "Cockroach & Ant Gel Treatment", description: "Odorless herbal gel & spray treatment for kitchen and home", basePrice: 899, priceType: "FIXED", unit: "up to 2BHK", sortOrder: 1, active: true },
+  { id: 13, categoryId: "salon_grooming", name: "Men's Haircut, Beard & Head Massage", description: "Urban-style hygienic grooming kit at your doorstep", basePrice: 299, priceType: "FIXED", unit: "per session", sortOrder: 1, active: true },
+  { id: 14, categoryId: "salon_grooming", name: "Women's Salon: Waxing, Facial & Threading", description: "Rica/honey waxing, O3+ cleanup & manicure/pedicure at home", basePrice: 999, priceType: "FIXED", unit: "package", sortOrder: 2, active: true },
+  { id: 15, categoryId: "construction_labour", name: "Construction Helper / Mazdoor (Daily)", description: "Verified unskilled labour for material shifting, mixing & site support", basePrice: 550, priceType: "DAILY", unit: "8 hours", sortOrder: 1, active: true },
+  { id: 16, categoryId: "construction_labour", name: "Bar Bender (Sariya Mistri) & Shuttering", description: "Skilled RCC steel tying and formwork/shuttering carpenter", basePrice: 850, priceType: "DAILY", unit: "8 hours", sortOrder: 2, active: true },
+  { id: 17, categoryId: "packers_movers", name: "2-Helper Loading & Unloading Crew", description: "Trained loaders for heavy furniture, appliances & carton shifting", basePrice: 999, priceType: "HALF_DAY", unit: "4 hours", sortOrder: 1, active: true },
+  { id: 18, categoryId: "welder_fabricator", name: "Main Gate, Grill & Rolling Shutter Repair", description: "Arc welding, hinge repair, lock welding & shutter spring fix", basePrice: 499, priceType: "FIXED", unit: "visit + weld", sortOrder: 1, active: true },
+  { id: 19, categoryId: "cctv_smart_home", name: "2-Camera CCTV Installation & DVR Setup", description: "HD/IP camera mounting, cabling & mobile app remote view setup", basePrice: 1299, priceType: "FIXED", unit: "installation", sortOrder: 1, active: true },
+  { id: 20, categoryId: "gardening_landscaping", name: "Gardener (Mali) & Lawn Maintenance", description: "Grass cutting, hedge trimming, fertilizer & seasonal planting", basePrice: 499, priceType: "HALF_DAY", unit: "4 hours", sortOrder: 1, active: true },
+  { id: 21, categoryId: "driver_valet", name: "On-Demand City Driver (4 Hours)", description: "Verified uniformed driver for automatic & manual cars", basePrice: 449, priceType: "HALF_DAY", unit: "4 hours", sortOrder: 1, active: true },
+  { id: 22, categoryId: "security_bouncer", name: "Verified Security Guard (12-Hr Shift)", description: "Uniformed guard for society gates, offices, shops & warehouses", basePrice: 750, priceType: "DAILY", unit: "12 hours", sortOrder: 1, active: true },
+  { id: 23, categoryId: "auto_car_care", name: "Doorstep Car Foam Wash & Vacuum", description: "Exterior snow-foam wash, dashboard polish & interior vacuuming", basePrice: 399, priceType: "FIXED", unit: "per car", sortOrder: 1, active: true },
+  { id: 24, categoryId: "tailor_laundry", name: "Wash, Dry & Steam Iron (Per Kg)", description: "Doorstep pickup & delivery within 24 hours", basePrice: 99, priceType: "FIXED", unit: "per kg", sortOrder: 1, active: true },
+  { id: 25, categoryId: "industrial_factory", name: "Warehouse Picker, Packer & Loader", description: "Shift-based industrial manpower for e-commerce & dark stores", basePrice: 600, priceType: "DAILY", unit: "8 hours", sortOrder: 1, active: true },
 ];
 
 let MOCK_LABOURS = [
@@ -990,3 +1022,7 @@ export function formatINR(val: number): string {
 export function exportDataCsv(type: string) {
   window.open(`${API_BASE_URL}/admin/exports/${type}`, "_blank");
 }
+
+
+/* ---------------------------------- Cashback & Affiliate Module ---------------------------------- */
+export * from "./api/cashback";

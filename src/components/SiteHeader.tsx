@@ -106,6 +106,13 @@ export function SiteHeader() {
             {t("nav.explore", "Find Workers")}
           </Link>
           <Link
+            to={"/stores" as any}
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary hover:bg-primary/5"
+            activeProps={{ className: "text-primary font-bold bg-primary/10" }}
+          >
+            {t("nav.stores", "Cashback Stores")}
+          </Link>
+          <Link
             to={"/bookings" as any}
             className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary hover:bg-primary/5"
             activeProps={{ className: "text-primary font-bold bg-primary/10" }}

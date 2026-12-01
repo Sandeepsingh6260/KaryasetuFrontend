@@ -4,6 +4,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Coins,
   CreditCard,
   Download,
   HardHat,
@@ -16,6 +17,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Star,
+  Store,
   Trash2,
   User,
   Zap,
@@ -36,7 +38,12 @@ import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "@/lib/i18n";
 import {
+  CashbackTransaction,
+  CashbackWallet,
   getMyBookings,
+  getMyCashbackHistory,
+  getCashbackWallet,
+  withdrawCashbackToUpi,
   cancelBooking,
   getCustomerAddresses,
   addCustomerAddress,
@@ -64,6 +71,18 @@ export function BookingsPage() {
   const [activeTab, setActiveTab] = useState("active");
   const [bookings, setBookings] = useState<any[]>([]);
   const [addresses, setAddresses] = useState<any[]>([]);
+  const [cashbackTransactions, setCashbackTransactions] = useState<CashbackTransaction[]>([]);
+  const [cashbackWallet, setCashbackWallet] = useState<CashbackWallet>({
+    balance: 0,
+    pendingBalance: 0,
+    totalEarned: 0,
+    totalWithdrawn: 0,
+    upiId: "",
+    payouts: [],
+  });
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState(100);
+  const [withdrawUpi, setWithdrawUpi] = useState("");
   const [loading, setLoading] = useState(true);
 
   // Address modal state
@@ -85,9 +104,17 @@ export function BookingsPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [bookingsData, addrData] = await Promise.all([getMyBookings(), getCustomerAddresses()]);
+      const [bookingsData, addrData, cashbackData, walletData] = await Promise.all([
+        getMyBookings(),
+        getCustomerAddresses(),
+        getMyCashbackHistory(),
+        getCashbackWallet(),
+      ]);
       setBookings(bookingsData);
       setAddresses(addrData);
+      setCashbackTransactions(cashbackData);
+      setCashbackWallet(walletData);
+      if (walletData.upiId) setWithdrawUpi(walletData.upiId);
     } catch {
       toast.error("Failed to load customer data");
     } finally {
@@ -132,6 +159,18 @@ export function BookingsPage() {
     }
   };
 
+  const handleWithdrawCashback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await withdrawCashbackToUpi(withdrawAmount, withdrawUpi);
+      toast.success(`₹${withdrawAmount} withdrawal requested to ${withdrawUpi}`);
+      setShowWithdrawModal(false);
+      loadData();
+    } catch (err: any) {
+      toast.error(err?.message || "Withdrawal failed");
+    }
+  };
+
   const activeBookings = bookings.filter((b) => ["REQUESTED", "ACCEPTED", "IN_PROGRESS"].includes(b.status));
   const pastBookings = bookings.filter((b) => ["COMPLETED", "CANCELLED", "DISPUTED"].includes(b.status));
 
@@ -139,6 +178,11 @@ export function BookingsPage() {
     { id: "active", label: "Active Trackers", count: activeBookings.length },
     { id: "history", label: "Booking History", count: pastBookings.length },
     { id: "addresses", label: "Saved Addresses", count: addresses.length },
+    {
+      id: "cashback",
+      label: "My Cashback",
+      count: cashbackTransactions.filter((t) => t.status === "PENDING").length,
+    },
   ];
 
   return (
@@ -494,9 +538,197 @@ export function BookingsPage() {
             </div>
           </div>
         )}
+
+        {/* TAB 4: MY CASHBACK */}
+        {activeTab === "cashback" && (
+          <div className="space-y-6">
+            {/* Cashback Summary Strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Card className="rounded-3xl border-border/80 bg-card p-5 space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground">Pending Cashback</span>
+                <p className="text-2xl font-extrabold text-amber-600">
+                  ₹{cashbackWallet.pendingBalance || cashbackTransactions.filter((t) => t.status === "PENDING").reduce((s, t) => s + Number(t.userCashbackAmount || 0), 0)}
+                </p>
+                <span className="text-[11px] text-muted-foreground">Awaiting merchant confirmation</span>
+              </Card>
+              <Card className="rounded-3xl border-border/80 bg-card p-5 flex flex-col justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold text-muted-foreground">Available Wallet Balance</span>
+                  <p className="text-2xl font-extrabold text-emerald-600">₹{cashbackWallet.balance}</p>
+                  <span className="text-[11px] text-muted-foreground">Withdrawn: ₹{cashbackWallet.totalWithdrawn}</span>
+                </div>
+                <Button
+                  size="sm"
+                  disabled={cashbackWallet.balance <= 0}
+                  onClick={() => {
+                    setWithdrawAmount(Math.min(100, cashbackWallet.balance) || cashbackWallet.balance);
+                    setShowWithdrawModal(true);
+                  }}
+                  className="rounded-xl text-xs font-bold w-fit"
+                >
+                  Withdraw to UPI
+                </Button>
+              </Card>
+              <Card className="rounded-3xl border-border/80 bg-card p-5 flex flex-col justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold text-muted-foreground">Total Earned</span>
+                  <p className="text-2xl font-extrabold text-primary">
+                    ₹{cashbackWallet.totalEarned || cashbackTransactions.filter((t) => t.status !== "REJECTED").reduce((s, t) => s + Number(t.userCashbackAmount || 0), 0)}
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" className="rounded-xl text-xs font-bold gap-1.5 w-fit" asChild>
+                  <Link to={"/stores" as any}>
+                    <Store className="size-3.5" />
+                    Shop Partner Stores
+                  </Link>
+                </Button>
+              </Card>
+            </div>
+
+            {cashbackWallet.payouts && cashbackWallet.payouts.length > 0 && (
+              <div className="rounded-3xl border border-border/80 bg-card overflow-hidden shadow-xs">
+                <div className="px-5 py-3.5 border-b border-border/60 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-foreground">UPI Payout Requests</h3>
+                  <span className="text-xs text-muted-foreground">{cashbackWallet.payouts.length} requests</span>
+                </div>
+                <div className="divide-y divide-border/60">
+                  {cashbackWallet.payouts.map((p) => (
+                    <div key={p.id} className="px-5 py-3 flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-bold text-foreground">₹{p.amount}</span>
+                        <span className="text-muted-foreground ml-2">→ {p.upiId}</span>
+                        {p.utrNumber && <span className="ml-2 font-mono text-[10px] text-primary">UTR: {p.utrNumber}</span>}
+                      </div>
+                      <Badge className={p.status === "COMPLETED" ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-700"}>
+                        {p.status}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Cashback History List */}
+            {cashbackTransactions.length === 0 ? (
+              <Card className="rounded-3xl border-border/80 bg-card p-10 text-center space-y-3">
+                <Coins className="size-10 text-muted-foreground mx-auto" />
+                <h3 className="text-base font-bold">No cashback transactions yet</h3>
+                <p className="text-xs text-muted-foreground">
+                  Visit Cashback Stores and shop via our partner links to earn rewards.
+                </p>
+                <Button size="sm" className="rounded-xl" asChild>
+                  <Link to={"/stores" as any}>Explore Cashback Stores</Link>
+                </Button>
+              </Card>
+            ) : (
+              <div className="rounded-3xl border border-border/80 bg-card overflow-hidden shadow-xs">
+                <div className="px-5 py-4 border-b border-border/60 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-foreground">Cashback Transaction History</h3>
+                  <span className="text-xs text-muted-foreground">{cashbackTransactions.length} records</span>
+                </div>
+                <div className="divide-y divide-border/60">
+                  {cashbackTransactions.map((tx) => (
+                    <div key={tx.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="size-10 rounded-xl border border-border/70 bg-background flex items-center justify-center overflow-hidden shrink-0">
+                          {tx.brandLogoUrl ? (
+                            <img src={tx.brandLogoUrl} alt={tx.brandName} className="size-7 object-contain" />
+                          ) : (
+                            <Coins className="size-4 text-primary" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-foreground">{tx.brandName}</span>
+                            <Badge
+                              className={`text-[10px] font-bold ${
+                                tx.status === "CONFIRMED"
+                                  ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
+                                  : tx.status === "REJECTED"
+                                    ? "bg-rose-500/15 text-rose-700 border-rose-500/30"
+                                    : "bg-amber-500/15 text-amber-700 border-amber-500/30"
+                              }`}
+                            >
+                              {tx.status}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            Order: {tx.merchantOrderId || "Pending"} &bull; Order Amt: ₹{tx.orderAmount}
+                            {tx.expectedConfirmDate ? ` • Est. Confirm: ${tx.expectedConfirmDate}` : ""}
+                          </p>
+                          {tx.remarks && <p className="text-[11px] text-muted-foreground mt-0.5">{tx.remarks}</p>}
+                        </div>
+                      </div>
+                      <div className="text-left sm:text-right">
+                        <span className="text-base font-extrabold text-foreground">+₹{tx.userCashbackAmount}</span>
+                        <p className="text-[11px] text-muted-foreground">
+                          {tx.createdAt ? new Date(tx.createdAt).toLocaleDateString() : "Recent"}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
       <SiteFooter />
+
+      {/* Withdraw Cashback to UPI Modal */}
+      {showWithdrawModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
+          <form
+            onSubmit={handleWithdrawCashback}
+            className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold">Withdraw Cashback to UPI</h3>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setShowWithdrawModal(false)}>
+                ✕
+              </Button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div className="rounded-xl bg-muted/50 p-3 flex items-center justify-between">
+                <span className="text-muted-foreground">Available Balance</span>
+                <span className="font-extrabold text-emerald-600">₹{cashbackWallet.balance}</span>
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Amount (₹)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={cashbackWallet.balance}
+                  required
+                  value={withdrawAmount}
+                  onChange={(e) => setWithdrawAmount(Number(e.target.value))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">UPI ID</label>
+                <input
+                  type="text"
+                  required
+                  value={withdrawUpi}
+                  onChange={(e) => setWithdrawUpi(e.target.value)}
+                  placeholder="e.g. sandeep@okaxis"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setShowWithdrawModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" className="font-bold">
+                Request Payout
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* In-Booking Chat Drawer */}
       {selectedBookingForChat && (

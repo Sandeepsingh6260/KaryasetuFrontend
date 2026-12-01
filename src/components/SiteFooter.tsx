@@ -67,6 +67,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link to={"/stores" as any} className="hover:text-primary transition-colors">
+                  Cashback Stores
+                </Link>
+              </li>
+              <li>
                 <Link to={"/bookings" as any} className="hover:text-primary transition-colors">
                   Customer Portal &amp; Orders
                 </Link>

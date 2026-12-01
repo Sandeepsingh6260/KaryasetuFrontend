@@ -3,6 +3,7 @@ import {
   BarChart3,
   CheckCircle2,
   Clock,
+  Coins,
   CreditCard,
   Download,
   Eye,
@@ -23,6 +24,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Star,
+  Store,
   Trash2,
   TrendingUp,
   UserCheck,
@@ -72,6 +74,17 @@ import {
   getServices,
   broadcastNotification,
   exportDataCsv,
+  getAdminCashbackBrands,
+  getAdminCashbackOffers,
+  getAdminCashbackTransactions,
+  confirmCashbackTransaction,
+  rejectCashbackTransaction,
+  createPartnerBrand,
+  createCashbackOffer,
+  recordCashbackWebhook,
+  PartnerBrand,
+  CashbackOffer,
+  CashbackTransaction,
 } from "@/lib/api-client";
 
 export const Route = createFileRoute("/admin" as any)({
@@ -129,6 +142,38 @@ export function AdminControlCenterPage() {
   const [disputes, setDisputes] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
+  const [cashbackBrands, setCashbackBrands] = useState<PartnerBrand[]>([]);
+  const [cashbackOffers, setCashbackOffers] = useState<CashbackOffer[]>([]);
+  const [cashbackTransactions, setCashbackTransactions] = useState<CashbackTransaction[]>([]);
+  const [showAddBrandModal, setShowAddBrandModal] = useState(false);
+  const [showAddOfferModal, setShowAddOfferModal] = useState(false);
+  const [showRecordOrderModal, setShowRecordOrderModal] = useState(false);
+  const [newOffer, setNewOffer] = useState({
+    brandId: 1,
+    title: "",
+    couponCode: "",
+    offerUrl: "",
+    termsAndConditions: "",
+  });
+  const [webhookForm, setWebhookForm] = useState({
+    clickUuid: "",
+    merchantOrderId: "",
+    orderAmount: 1000,
+    totalCommission: 100,
+  });
+  const [newBrand, setNewBrand] = useState({
+    name: "",
+    categorySlug: "electronics",
+    affiliateBaseUrl: "",
+    cashbackType: "PERCENTAGE" as "PERCENTAGE" | "FLAT",
+    cashbackValue: 5,
+    userSharePercent: 60,
+    description: "",
+  });
+  const [selectedCashbackAction, setSelectedCashbackAction] = useState<{
+    tx: CashbackTransaction;
+    action: "approve" | "reject";
+  } | null>(null);
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState("");
@@ -147,7 +192,7 @@ export function AdminControlCenterPage() {
   const loadAllAdminData = async () => {
     setLoading(true);
     try {
-      const [an, wList, cList, kList, bList, pList, dList, catList, sList] = await Promise.all([
+      const [an, wList, cList, kList, bList, pList, dList, catList, sList, cbBrands, cbOffers, cbTx] = await Promise.all([
         getAdminAnalytics(),
         getAdminWorkers(),
         getAdminCustomers(),
@@ -157,6 +202,9 @@ export function AdminControlCenterPage() {
         getAdminDisputes(),
         getCategories(),
         getServices(),
+        getAdminCashbackBrands(),
+        getAdminCashbackOffers(),
+        getAdminCashbackTransactions(),
       ]);
       setAnalytics(an);
       setWorkers(wList);
@@ -167,6 +215,9 @@ export function AdminControlCenterPage() {
       setDisputes(dList);
       setCategories(catList);
       setServices(sList);
+      setCashbackBrands(cbBrands);
+      setCashbackOffers(cbOffers);
+      setCashbackTransactions(cbTx);
     } catch {
       toast.error("Failed to fetch admin data");
     } finally {
@@ -247,6 +298,73 @@ export function AdminControlCenterPage() {
     }
   };
 
+  // Cashback Management
+  const handleCreatePartnerBrand = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createPartnerBrand(newBrand);
+      toast.success(`Partner brand "${newBrand.name}" created`);
+      setShowAddBrandModal(false);
+      setNewBrand({
+        name: "",
+        categorySlug: "electronics",
+        affiliateBaseUrl: "",
+        cashbackType: "PERCENTAGE",
+        cashbackValue: 5,
+        userSharePercent: 60,
+        description: "",
+      });
+      loadAllAdminData();
+    } catch {
+      toast.error("Failed to create partner brand");
+    }
+  };
+
+  const handleCashbackActionConfirm = async (reason?: string) => {
+    if (!selectedCashbackAction) return;
+    try {
+      if (selectedCashbackAction.action === "approve") {
+        await confirmCashbackTransaction(selectedCashbackAction.tx.id, reason);
+        toast.success("Cashback confirmed and credited to user wallet");
+      } else {
+        await rejectCashbackTransaction(selectedCashbackAction.tx.id, reason);
+        toast.success("Cashback transaction rejected");
+      }
+      setSelectedCashbackAction(null);
+      loadAllAdminData();
+    } catch {
+      toast.error("Failed to update cashback transaction");
+    }
+  };
+
+  const handleCreateCashbackOffer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createCashbackOffer(newOffer);
+      toast.success("Cashback offer added");
+      setShowAddOfferModal(false);
+      setNewOffer({ brandId: cashbackBrands[0]?.id || 1, title: "", couponCode: "", offerUrl: "", termsAndConditions: "" });
+      loadAllAdminData();
+    } catch {
+      toast.error("Failed to create offer");
+    }
+  };
+
+  const handleRecordWebhookOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await recordCashbackWebhook(webhookForm);
+      toast.success("Affiliate order tracked as PENDING cashback");
+      setShowRecordOrderModal(false);
+      setWebhookForm({ clickUuid: "", merchantOrderId: "", orderAmount: 1000, totalCommission: 100 });
+      loadAllAdminData();
+    } catch {
+      toast.error("Failed to record order — check clickUuid");
+    }
+  };
+
+  const pendingCashbackCount = cashbackTransactions.filter((t) => t.status === "PENDING").length;
+
   const pendingKycCount = kycDocs.filter((k) => k.status === "UPLOADED").length;
 
   const navItems: NavItemDef[] = [
@@ -257,6 +375,9 @@ export function AdminControlCenterPage() {
     { id: "bookings", label: "Bookings & Orders Master", icon: <Clock className="size-4" />, badge: bookings.length },
     { id: "disputes", label: "Disputes Resolution", icon: <ShieldAlert className="size-4" />, badge: disputes.length },
     { id: "catalog", label: "Service Catalog CRUD", icon: <Wrench className="size-4" /> },
+    { id: "cashback-brands", label: "Partner Brands", icon: <Store className="size-4" />, badge: cashbackBrands.length },
+    { id: "cashback-offers", label: "Coupons & Offers", icon: <Zap className="size-4" />, badge: cashbackOffers.length },
+    { id: "cashback-transactions", label: "Cashback Transactions", icon: <Coins className="size-4" />, badge: pendingCashbackCount, badgeColor: "bg-amber-500 text-white" },
     { id: "finance", label: "Finance & Payouts", icon: <IndianRupee className="size-4" /> },
     { id: "broadcast", label: "Broadcast Announcements", icon: <Megaphone className="size-4" /> },
     { id: "settings", label: "Platform Config & Logs", icon: <Settings className="size-4" /> },
@@ -968,7 +1089,443 @@ export function AdminControlCenterPage() {
             </div>
           </div>
         )}
+
+        {/* SECTION: CASHBACK PARTNER BRANDS */}
+        {activeNav === "cashback-brands" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground">Partner Cashback Brands</h2>
+                <p className="text-xs text-muted-foreground">Manage affiliate stores, commission rates, and user share percentages.</p>
+              </div>
+              <Button size="sm" onClick={() => setShowAddBrandModal(true)} className="text-xs font-bold gap-1.5 rounded-xl">
+                <Plus className="size-3.5" />
+                Add Brand
+              </Button>
+            </div>
+
+            <TableCard title="Active Partner Stores" subtitle={`${cashbackBrands.length} affiliate stores configured`}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border/60 text-muted-foreground">
+                    <tr>
+                      <th className="py-3 px-4 font-semibold">Brand</th>
+                      <th className="py-3 px-4 font-semibold">Category</th>
+                      <th className="py-3 px-4 font-semibold">Cashback</th>
+                      <th className="py-3 px-4 font-semibold">User Share</th>
+                      <th className="py-3 px-4 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {cashbackBrands.map((brand) => (
+                      <tr key={brand.id} className="hover:bg-muted/30">
+                        <td className="py-3 px-4 font-bold text-foreground">{brand.name}</td>
+                        <td className="py-3 px-4 capitalize text-muted-foreground">{brand.categorySlug}</td>
+                        <td className="py-3 px-4 font-semibold text-primary">
+                          {brand.cashbackType === "PERCENTAGE" ? `${brand.cashbackValue}%` : `₹${brand.cashbackValue}`}
+                        </td>
+                        <td className="py-3 px-4">{brand.userSharePercent}%</td>
+                        <td className="py-3 px-4">
+                          <Badge className={brand.active ? "bg-emerald-500/15 text-emerald-700" : "bg-muted text-muted-foreground"}>
+                            {brand.active ? "Active" : "Inactive"}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TableCard>
+          </div>
+        )}
+
+        {/* SECTION: CASHBACK OFFERS */}
+        {activeNav === "cashback-offers" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground">Cashback Offers &amp; Coupon Codes</h2>
+                <p className="text-xs text-muted-foreground">Create promo codes and special deals for partner stores &amp; rides.</p>
+              </div>
+              <Button size="sm" onClick={() => setShowAddOfferModal(true)} className="text-xs font-bold gap-1.5 rounded-xl">
+                <Plus className="size-3.5" />
+                Add Offer
+              </Button>
+            </div>
+
+            <TableCard title="Active Coupons & Deals" subtitle={`${cashbackOffers.length} offers configured`}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border/60 text-muted-foreground">
+                    <tr>
+                      <th className="py-3 px-4 font-semibold">Brand</th>
+                      <th className="py-3 px-4 font-semibold">Offer Title</th>
+                      <th className="py-3 px-4 font-semibold">Coupon Code</th>
+                      <th className="py-3 px-4 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {cashbackOffers.map((offer) => (
+                      <tr key={offer.id} className="hover:bg-muted/30">
+                        <td className="py-3 px-4 font-bold text-foreground">{offer.brandName}</td>
+                        <td className="py-3 px-4">{offer.title}</td>
+                        <td className="py-3 px-4 font-mono text-primary font-bold">{offer.couponCode || "—"}</td>
+                        <td className="py-3 px-4">
+                          <Badge className={offer.active ? "bg-emerald-500/15 text-emerald-700" : "bg-muted text-muted-foreground"}>
+                            {offer.active ? "Active" : "Inactive"}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TableCard>
+          </div>
+        )}
+
+        {/* SECTION: CASHBACK TRANSACTIONS */}
+        {activeNav === "cashback-transactions" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground">Cashback Transactions</h2>
+                <p className="text-xs text-muted-foreground">Confirm/reject pending cashback or record an affiliate order webhook.</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setShowRecordOrderModal(true)} className="text-xs font-bold gap-1.5 rounded-xl">
+                <Plus className="size-3.5" />
+                Record Order
+              </Button>
+            </div>
+            <TableCard
+              title="Cashback Transactions & Approvals"
+              subtitle="Confirm or reject tracked affiliate cashback payouts to user wallets."
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border/60 text-muted-foreground">
+                    <tr>
+                      <th className="py-3 px-4 font-semibold">User</th>
+                      <th className="py-3 px-4 font-semibold">Brand</th>
+                      <th className="py-3 px-4 font-semibold">Order Amt</th>
+                      <th className="py-3 px-4 font-semibold">User Cashback</th>
+                      <th className="py-3 px-4 font-semibold">Status</th>
+                      <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {cashbackTransactions.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-muted/30">
+                        <td className="py-3 px-4">
+                          <div className="font-semibold text-foreground">{tx.userEmail || `User #${tx.userId}`}</div>
+                          <div className="text-[10px] text-muted-foreground">{tx.merchantOrderId}</div>
+                        </td>
+                        <td className="py-3 px-4 font-bold">{tx.brandName}</td>
+                        <td className="py-3 px-4">₹{tx.orderAmount}</td>
+                        <td className="py-3 px-4 font-bold text-primary">₹{tx.userCashbackAmount}</td>
+                        <td className="py-3 px-4">
+                          <Badge
+                            className={
+                              tx.status === "CONFIRMED"
+                                ? "bg-emerald-500/15 text-emerald-700"
+                                : tx.status === "REJECTED"
+                                  ? "bg-rose-500/15 text-rose-700"
+                                  : "bg-amber-500/15 text-amber-700"
+                            }
+                          >
+                            {tx.status}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 text-right space-x-2">
+                          {tx.status === "PENDING" ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-[11px] text-emerald-600 border-emerald-500/30"
+                                onClick={() => setSelectedCashbackAction({ tx, action: "approve" })}
+                              >
+                                Confirm
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-[11px] text-rose-600 border-rose-500/30"
+                                onClick={() => setSelectedCashbackAction({ tx, action: "reject" })}
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          ) : (
+                            <span className="text-[11px] text-muted-foreground">{tx.remarks || "Processed"}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TableCard>
+          </div>
+        )}
       </div>
+
+      {/* Add Partner Brand Modal */}
+      {showAddBrandModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
+          <form
+            onSubmit={handleCreatePartnerBrand}
+            className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold">Add Partner Brand</h3>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setShowAddBrandModal(false)}>
+                ✕
+              </Button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold block mb-1">Brand Name</label>
+                <input
+                  required
+                  value={newBrand.name}
+                  onChange={(e) => setNewBrand({ ...newBrand, name: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="e.g. Tata Cliq"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold block mb-1">Category</label>
+                  <select
+                    value={newBrand.categorySlug}
+                    onChange={(e) => setNewBrand({ ...newBrand, categorySlug: e.target.value })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  >
+                    <option value="electronics">Electronics</option>
+                    <option value="fashion">Fashion</option>
+                    <option value="food">Food</option>
+                    <option value="travel">Travel</option>
+                    <option value="beauty">Beauty</option>
+                    <option value="others">Others</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-semibold block mb-1">Cashback Type</label>
+                  <select
+                    value={newBrand.cashbackType}
+                    onChange={(e) => setNewBrand({ ...newBrand, cashbackType: e.target.value as "PERCENTAGE" | "FLAT" })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  >
+                    <option value="PERCENTAGE">Percentage (%)</option>
+                    <option value="FLAT">Flat (₹)</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold block mb-1">Cashback Value</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    required
+                    value={newBrand.cashbackValue}
+                    onChange={(e) => setNewBrand({ ...newBrand, cashbackValue: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold block mb-1">User Share (%)</label>
+                  <input
+                    type="number"
+                    required
+                    value={newBrand.userSharePercent}
+                    onChange={(e) => setNewBrand({ ...newBrand, userSharePercent: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Affiliate Base URL</label>
+                <input
+                  type="url"
+                  required
+                  value={newBrand.affiliateBaseUrl}
+                  onChange={(e) => setNewBrand({ ...newBrand, affiliateBaseUrl: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="https://www.tatacliq.com"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Description</label>
+                <input
+                  value={newBrand.description}
+                  onChange={(e) => setNewBrand({ ...newBrand, description: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="Short brand description"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setShowAddBrandModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" className="font-bold">
+                Create Brand
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add Cashback Offer Modal */}
+      {showAddOfferModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
+          <form
+            onSubmit={handleCreateCashbackOffer}
+            className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold">Add Cashback Offer</h3>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setShowAddOfferModal(false)}>
+                ✕
+              </Button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold block mb-1">Partner Brand</label>
+                <select
+                  value={newOffer.brandId}
+                  onChange={(e) => setNewOffer({ ...newOffer, brandId: Number(e.target.value) })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                >
+                  {cashbackBrands.map((b) => (
+                    <option key={b.id} value={b.id}>{b.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Offer Title</label>
+                <input
+                  required
+                  value={newOffer.title}
+                  onChange={(e) => setNewOffer({ ...newOffer, title: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="e.g. Flat ₹25 Cashback on First Ride"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Coupon Code (Optional)</label>
+                <input
+                  value={newOffer.couponCode}
+                  onChange={(e) => setNewOffer({ ...newOffer, couponCode: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="e.g. KSRAPIDO25"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Terms &amp; Conditions</label>
+                <input
+                  value={newOffer.termsAndConditions}
+                  onChange={(e) => setNewOffer({ ...newOffer, termsAndConditions: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="Valid on orders above ₹199"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setShowAddOfferModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" className="font-bold">
+                Create Offer
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Record Affiliate Order Webhook Modal */}
+      {showRecordOrderModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
+          <form
+            onSubmit={handleRecordWebhookOrder}
+            className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold">Record Affiliate Order</h3>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setShowRecordOrderModal(false)}>
+                ✕
+              </Button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold block mb-1">Click UUID</label>
+                <input
+                  required
+                  value={webhookForm.clickUuid}
+                  onChange={(e) => setWebhookForm({ ...webhookForm, clickUuid: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono"
+                  placeholder="Paste clickUuid from /cashback/click"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Merchant Order ID</label>
+                <input
+                  required
+                  value={webhookForm.merchantOrderId}
+                  onChange={(e) => setWebhookForm({ ...webhookForm, merchantOrderId: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  placeholder="e.g. ORD-99210"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold block mb-1">Order Amount (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={webhookForm.orderAmount}
+                    onChange={(e) => setWebhookForm({ ...webhookForm, orderAmount: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold block mb-1">Total Commission (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={webhookForm.totalCommission}
+                    onChange={(e) => setWebhookForm({ ...webhookForm, totalCommission: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setShowRecordOrderModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" className="font-bold">
+                Record Order
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Confirm/Reject Cashback Modal */}
+      {selectedCashbackAction && (
+        <ApproveRejectModal
+          isOpen={!!selectedCashbackAction}
+          onClose={() => setSelectedCashbackAction(null)}
+          type={selectedCashbackAction.action}
+          title={selectedCashbackAction.action === "approve" ? "Confirm Cashback Payout" : "Reject Cashback Transaction"}
+          applicantName={selectedCashbackAction.tx.userEmail || `User #${selectedCashbackAction.tx.userId}`}
+          itemType={`${selectedCashbackAction.tx.brandName} (₹${selectedCashbackAction.tx.userCashbackAmount})`}
+          onConfirm={handleCashbackActionConfirm}
+        />
+      )}
 
       {/* Approve/Reject KYC Modal */}
       {selectedKycForAction && (

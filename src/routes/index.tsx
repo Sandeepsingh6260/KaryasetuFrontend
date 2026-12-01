@@ -19,6 +19,17 @@ import {
   HelpCircle,
   PhoneCall,
   Lock,
+  Utensils,
+  Bug,
+  Scissors,
+  Truck,
+  Flame,
+  Camera,
+  Trees,
+  Car,
+  Shield,
+  Shirt,
+  Factory,
 } from "lucide-react";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -77,9 +88,121 @@ const CATEGORIES = [
     slug: "ac_technician",
     name: "AC & Appliance",
     icon: Cpu,
-    desc: "AC jet servicing, gas charging & appliance repair",
+    desc: "AC jet servicing, gas charging, RO, fridge & washer",
     visitCharge: "₹200",
     color: "from-cyan-500/20 to-cyan-500/5 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
+  },
+  {
+    slug: "home_cleaning",
+    name: "Home Deep Clean",
+    icon: Sparkles,
+    desc: "Full home, bathroom, kitchen, sofa & tank sanitization",
+    visitCharge: "₹149",
+    color: "from-teal-500/20 to-teal-500/5 text-teal-600 dark:text-teal-400 border-teal-500/20",
+  },
+  {
+    slug: "maid_domestic",
+    name: "Instant Maid & Cook",
+    icon: Utensils,
+    desc: "10-min Pronto-style house help, cooking & elder care",
+    visitCharge: "₹99",
+    color: "from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+  },
+  {
+    slug: "pest_control",
+    name: "Pest Control",
+    icon: Bug,
+    desc: "Cockroach gel, termite drilling, bedbugs & fogging",
+    visitCharge: "₹199",
+    color: "from-lime-500/20 to-lime-500/5 text-lime-600 dark:text-lime-400 border-lime-500/20",
+  },
+  {
+    slug: "salon_grooming",
+    name: "Salon & Spa",
+    icon: Scissors,
+    desc: "Haircut, waxing, facial, manicure & spa at home",
+    visitCharge: "₹99",
+    color: "from-pink-500/20 to-pink-500/5 text-pink-600 dark:text-pink-400 border-pink-500/20",
+  },
+  {
+    slug: "construction_labour",
+    name: "Daily Labour Supply",
+    icon: HardHat,
+    desc: "Mazdoor, bar bender (sariya), shuttering & demolition",
+    visitCharge: "₹100",
+    color: "from-orange-500/20 to-orange-500/5 text-orange-600 dark:text-orange-400 border-orange-500/20",
+  },
+  {
+    slug: "packers_movers",
+    name: "Packers & Loaders",
+    icon: Truck,
+    desc: "Home/office shifting, loading/unloading & tempo crew",
+    visitCharge: "₹199",
+    color: "from-indigo-500/20 to-indigo-500/5 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+  },
+  {
+    slug: "welder_fabricator",
+    name: "Welder & Gate",
+    icon: Flame,
+    desc: "MS/SS gate, grill, tin shed & rolling shutter repair",
+    visitCharge: "₹150",
+    color: "from-red-500/20 to-red-500/5 text-red-600 dark:text-red-400 border-red-500/20",
+  },
+  {
+    slug: "cctv_smart_home",
+    name: "CCTV & Smart Home",
+    icon: Camera,
+    desc: "CCTV installation, Wi-Fi, smart lock & video doorbell",
+    visitCharge: "₹199",
+    color: "from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-400 border-sky-500/20",
+  },
+  {
+    slug: "gardening_landscaping",
+    name: "Gardener / Mali",
+    icon: Trees,
+    desc: "Lawn mowing, balcony garden & tree pruning",
+    visitCharge: "₹120",
+    color: "from-green-500/20 to-green-500/5 text-green-600 dark:text-green-400 border-green-500/20",
+  },
+  {
+    slug: "driver_valet",
+    name: "Driver & Valet",
+    icon: Car,
+    desc: "Hourly city driver, outstation chauffeur & event valet",
+    visitCharge: "₹99",
+    color: "from-slate-500/20 to-slate-500/5 text-slate-600 dark:text-slate-400 border-slate-500/20",
+  },
+  {
+    slug: "security_bouncer",
+    name: "Security & Bouncer",
+    icon: Shield,
+    desc: "Verified residential guards, watchmen & event bouncers",
+    visitCharge: "₹150",
+    color: "from-violet-500/20 to-violet-500/5 text-violet-600 dark:text-violet-400 border-violet-500/20",
+  },
+  {
+    slug: "auto_car_care",
+    name: "Car & Bike Care",
+    icon: Wrench,
+    desc: "Doorstep foam wash, vacuuming & battery jump-start",
+    visitCharge: "₹149",
+    color: "from-blue-600/20 to-blue-600/5 text-blue-600 dark:text-blue-400 border-blue-600/20",
+  },
+  {
+    slug: "tailor_laundry",
+    name: "Laundry & Tailor",
+    icon: Shirt,
+    desc: "Wash & steam iron, dry clean & doorstep alterations",
+    visitCharge: "₹99",
+    color: "from-purple-500/20 to-purple-500/5 text-purple-600 dark:text-purple-400 border-purple-500/20",
+  },
+  {
+    slug: "industrial_factory",
+    name: "Factory & Warehouse",
+    icon: Factory,
+    desc: "Warehouse pickers/packers, loaders & industrial helpers",
+    visitCharge: "₹150",
+    color: "from-zinc-500/20 to-zinc-500/5 text-zinc-600 dark:text-zinc-400 border-zinc-500/20",
   },
 ];
 
@@ -307,6 +430,55 @@ function LandingPage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* All-in-One Super App Cashback Showcase */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
+          <div className="rounded-3xl border border-border/80 bg-linear-to-r from-card via-card to-emerald-500/10 p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                  <Sparkles className="size-3.5" />
+                  One App For Everything + Cashback
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
+                  Shop, Ride &amp; Book 36+ Partner Brands with Cashback
+                </h2>
+                <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+                  No need for separate apps — book verified workers, book rides (Rapido, Uber, Ola), book home services (Urban Company, Pronto, Porter), or shop on Amazon, Flipkart &amp; Blinkit directly from KaryaSetu and earn real wallet cashback.
+                </p>
+              </div>
+              <Button className="rounded-2xl font-bold text-xs gap-1.5 shrink-0" asChild>
+                <Link to={"/stores" as any}>
+                  Explore All 36+ Stores
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              {[
+                { name: "Rapido", rate: "Flat ₹25", cat: "Bike / Auto" },
+                { name: "Uber India", rate: "Up to 6%", cat: "Cab / Auto" },
+                { name: "Urban Company", rate: "Up to 5%", cat: "Services" },
+                { name: "Pronto", rate: "Flat ₹40", cat: "10-Min Help" },
+                { name: "Amazon India", rate: "Up to 4.5%", cat: "Shopping" },
+                { name: "Blinkit", rate: "Flat ₹30", cat: "Grocery" },
+              ].map((b) => (
+                <Link
+                  key={b.name}
+                  to={"/stores" as any}
+                  className="rounded-2xl border border-border/70 bg-background/80 p-3.5 hover:border-primary/50 hover:shadow-xs transition-all flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{b.cat}</span>
+                    <div className="font-bold text-sm text-foreground mt-0.5">{b.name}</div>
+                  </div>
+                  <span className="text-xs font-extrabold text-emerald-600">{b.rate} Cashback</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 
